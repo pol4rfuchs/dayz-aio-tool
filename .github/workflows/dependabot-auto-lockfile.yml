@@ -7,7 +7,15 @@ name: Dependabot Auto Lockfile
 # the PR branch itself and pushes it back, so the PR's own CI run picks it
 # up on the next push.
 #
-# Uses pull_request_target (not pull_request) because GitHub gives
+# UPDATE: GitHub now restricts pull_request_target on public repositories by
+# default (startup_failure since 2026-12-03). This workflow therefore uses the
+# plain pull_request trigger and pushes with LOCKFILE_PUSH_TOKEN, a PAT
+# (contents: write on this repo) stored as a *Dependabot* secret (Settings ->
+# Secrets and variables -> Dependabot), since Dependabot-triggered
+# pull_request runs can only read Dependabot secrets, not Actions secrets.
+# The pushed commit is authored by the PAT owner, so CI re-triggers on it.
+#
+# Historical note (old approach): used pull_request_target (not pull_request) because GitHub gives
 # GITHUB_TOKEN read-only permissions on workflows triggered by a plain
 # pull_request event when the actor is dependabot[bot] — pushing a commit
 # back would silently fail. pull_request_target runs with the base
@@ -32,7 +40,7 @@ name: Dependabot Auto Lockfile
 # "pass" — that would just hide the same problem one layer further out.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize]
 
 permissions:
@@ -48,7 +56,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.LOCKFILE_PUSH_TOKEN }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
