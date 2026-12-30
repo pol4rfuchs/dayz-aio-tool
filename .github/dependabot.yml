@@ -1,30 +1,25 @@
 version: 2
+
+# One monthly version-update PR for the entire project. Security updates
+# remain independent of this version-update schedule.
+multi-ecosystem-groups:
+  dayz-aio-monthly:
+    schedule:
+      interval: "monthly"
+      time: "05:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 1
+
 updates:
-  # pnpm workspace with a single root pnpm-lock.yaml: Dependabot's own
-  # guidance (dependabot/dependabot-core#11487) is to NOT also configure
-  # per-package subdirectory entries here, since they scan the same root
-  # lockfile and produce duplicate PRs for deps that live in apps/*.
-  # See PR #42/#43 (vite) and #37/#44 (lucide-react) for what that looked like.
+  # pnpm workspace with a single root pnpm-lock.yaml: do NOT also scan
+  # apps/* or packages/* individually (dependabot/dependabot-core#11487).
+  # Separate entries previously created duplicate PRs (#42/#43, #37/#44).
   - package-ecosystem: "npm"
     directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 8
+    patterns: ["*"]
+    multi-ecosystem-group: "dayz-aio-monthly"
     labels: ["dependencies"]
-    groups:
-      backend:
-        patterns:
-          - "@fastify/*"
-          - "fastify"
-        applies-to: "version-updates"
-      frontend:
-        patterns:
-          - "vite"
-          - "@vitejs/*"
-          - "react"
-          - "react-dom"
-          - "lucide-react"
-        applies-to: "version-updates"
+    # Preserve the existing runtime/native-module compatibility constraints.
     ignore:
       - dependency-name: "better-sqlite3"
         update-types: ["version-update:semver-major"]
@@ -35,6 +30,6 @@ updates:
 
   - package-ecosystem: "github-actions"
     directory: "/"
-    schedule:
-      interval: "weekly"
+    patterns: ["*"]
+    multi-ecosystem-group: "dayz-aio-monthly"
     labels: ["ci"]
